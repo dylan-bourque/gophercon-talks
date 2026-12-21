@@ -73,6 +73,7 @@ select { border: 1px solid var(--line); border-radius: 999px; background: transp
 .talk-card h3 a { text-decoration: none; }
 .talk-card > p:not(.byline) { color: var(--muted); }
 .talk-card .text-link { margin-top: auto; }
+.talk-card code, .talk-body code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size: .95em; color: inherit; overflow-wrap: anywhere; }
 .card-meta { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.5rem; }
 .card-meta span { padding: .35rem .65rem; border-radius: 999px; background: #e2f0ed; color: var(--emerald-dark); font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .byline, .talk-byline { font-weight: 700; }

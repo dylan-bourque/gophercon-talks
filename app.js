@@ -22,6 +22,16 @@ const esc = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({
   '"': "&quot;",
 }[character]));
 
+const inlineCodePattern = /(?<!`)`([^`\r\n]+)`(?!`)/g;
+
+function inlineCode(value = "") {
+  return esc(value).replace(inlineCodePattern, "<code>$1</code>");
+}
+
+function summarySearchText(value = "") {
+  return String(value).replace(inlineCodePattern, "$1");
+}
+
 const initials = (name) => name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("");
 
 function speakerById(id) {
@@ -56,7 +66,7 @@ function talkCard(talk) {
     <div class="card-meta"><span>${esc(talk.format)}</span><span>${esc(talk.level)}</span></div>
     <h3><a href="#/talk/${esc(talk.id)}">${esc(talk.title)}</a></h3>
     <p class="byline">${speakers.map((speaker) => `<a href="#/speaker/${esc(speaker.id)}">${esc(speaker.name)}</a>`).join(", ")}</p>
-    <p>${esc(talk.summary)}</p>
+    <p>${inlineCode(talk.summary)}</p>
     <a class="text-link" href="#/talk/${esc(talk.id)}">View talk <span>→</span></a>
   </article>`;
 }
@@ -117,7 +127,7 @@ function talkPage(id) {
   const parent = talk.parentId ? talkById(talk.parentId) : null;
   const children = (talk.childIds || []).map(talkById).filter(Boolean);
   return `<div class="talk-theme"><section class="talk-hero"><a class="back-link" href="#/talks">← All talks</a><div class="card-meta"><span>${esc(talk.format)}</span><span>${esc(talk.level)}</span><span>${esc(talk.date)}</span></div><h1>${esc(talk.title)}</h1><p class="talk-byline">Presented by ${speakers.map((speaker) => `<a href="#/speaker/${esc(speaker.id)}">${esc(speaker.name)}</a>`).join(", ")}</p>${parent ? `<p class="talk-byline">Part of <a href="#/talk/${esc(parent.id)}">${esc(parent.title)}</a></p>` : ""}${talkLinks(talk)}</section></div>
-  <section class="talk-body"><article><p class="eyebrow">About this talk</p><h2>Abstract</h2>${talk.abstract.split("\n\n").map((paragraph) => `<p>${esc(paragraph)}</p>`).join("")}</article><aside><p class="eyebrow">Speakers</p>${speakers.map((speaker) => `<a class="mini-speaker" href="#/speaker/${esc(speaker.id)}">${speakerImage(speaker)}<span><strong>${esc(speaker.name)}</strong><small>${esc(speaker.role)} · ${esc(speaker.company)}</small></span></a>`).join("")}</aside></section>
+  <section class="talk-body"><article><p class="eyebrow">About this talk</p><h2>Abstract</h2>${talk.abstract.split("\n\n").map((paragraph) => `<p>${inlineCode(paragraph)}</p>`).join("")}</article><aside><p class="eyebrow">Speakers</p>${speakers.map((speaker) => `<a class="mini-speaker" href="#/speaker/${esc(speaker.id)}">${speakerImage(speaker)}<span><strong>${esc(speaker.name)}</strong><small>${esc(speaker.role)} · ${esc(speaker.company)}</small></span></a>`).join("")}</aside></section>
   ${children.length ? `<section class="section-shell related"><div class="section-heading"><div><p class="eyebrow">Inside this session</p><h2>Individual lightning talks</h2></div></div><div class="talk-grid">${children.map(talkCard).join("")}</div></section>` : ""}`;
 }
 
@@ -137,7 +147,7 @@ function wireSearch(type) {
         if (!selectedTalkFormats.has(talk.format)) return false;
         if (!query) return true;
         const names = talk.speakerIds.map((id) => speakerById(id)?.name).join(" ");
-        return `${talk.title} ${talk.summary} ${names}`.toLowerCase().includes(query);
+        return `${talk.title} ${summarySearchText(talk.summary)} ${names}`.toLowerCase().includes(query);
       });
       grid.innerHTML = talks.length ? talks.map(talkCard).join("") : `<p class="empty-state">No talks match your search and filters.</p>`;
       count.textContent = `${talks.length} ${talks.length === 1 ? "talk" : "talks"}`;

@@ -16,6 +16,8 @@ The preview polls `data/content.json` every two seconds with browser caching dis
 
 Edit `data/content.json`. Speaker and talk pages are generated from that file; no HTML changes are needed.
 
+Wrap Go identifiers in single backticks in `abstract` and `summary` to display them in monospace, as in ``the `slog.Handler` interface``.
+
 Refresh all 2026 agenda and speaker content from GopherCon's public pages:
 
 ```sh
