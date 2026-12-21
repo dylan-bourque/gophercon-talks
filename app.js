@@ -7,6 +7,13 @@ let activeYear = "2026";
 let archiveSource = "";
 let refreshInFlight = false;
 
+const formatLabels = {
+  Talk: "Talk",
+  "Lightning talk": "Lightning Talk",
+  Workshop: "Workshop",
+};
+const selectedTalkFormats = new Set(["Talk", "Lightning talk"]);
+
 const esc = (value = "") => String(value).replace(/[&<>'"]/g, (character) => ({
   "&": "&amp;",
   "<": "&lt;",
@@ -30,12 +37,13 @@ function listedSpeakers() {
 }
 
 function talkLinks(talk, compact = false) {
+  const pendingVideo = talk.format === "Workshop" ? "" : `<span class="resource pending">Video coming soon</span>`;
   const resources = [
-    talk.youtube ? `<a class="resource video" href="${esc(talk.youtube)}">Watch video <span>↗</span></a>` : `<span class="resource pending">Video coming soon</span>`,
+    talk.youtube ? `<a class="resource video" href="${esc(talk.youtube)}">Watch video <span>↗</span></a>` : pendingVideo,
     talk.slides ? `<a class="resource" href="${esc(talk.slides)}">Download slides <span>↗</span></a>` : "",
     ...(talk.materials || []).map((material) => `<a class="resource" href="${esc(material.url)}">${esc(material.label)} <span>↗</span></a>`),
   ].filter(Boolean);
-  return `<div class="resource-list ${compact ? "compact" : ""}">${resources.join("")}</div>`;
+  return resources.length ? `<div class="resource-list ${compact ? "compact" : ""}">${resources.join("")}</div>` : "";
 }
 
 function speakerImage(speaker, eager = false) {
@@ -73,8 +81,18 @@ function homePage() {
 }
 
 function talksPage() {
+  const chips = Object.entries(formatLabels).map(([format, label]) =>
+    `<button type="button" value="${format}" aria-pressed="${selectedTalkFormats.has(format)}">${label}</button>`
+  );
   return `<section class="page-hero"><p class="eyebrow">GopherCon ${activeYear}</p><h1>Talks</h1><p>Deep dives, practical lessons, and ideas shaping Go.</p></section>
-  <section class="section-shell listing"><div class="filters"><label>Search talks<input id="talk-search" type="search" placeholder="Title, speaker, or topic…" /></label><span id="result-count">${archive.talks.length} talks</span></div><div id="talk-grid" class="talk-grid">${archive.talks.map(talkCard).join("")}</div></section>`;
+  <section class="section-shell listing">
+    <div class="filters talk-filters">
+      <label>Search talks<input id="talk-search" type="search" placeholder="Title, speaker, or topic…" /></label>
+      <div class="format-chips" role="group" aria-label="Talk formats">${chips.join("")}</div>
+      <span id="result-count" role="status"></span>
+    </div>
+    <div id="talk-grid" class="talk-grid"></div>
+  </section>`;
 }
 
 function speakersPage() {
@@ -110,17 +128,38 @@ function notFoundPage() {
 function wireSearch(type) {
   const input = document.querySelector(`#${type}-search`);
   if (!input) return;
+  if (type === "talk") {
+    const grid = document.querySelector("#talk-grid");
+    const count = document.querySelector("#result-count");
+    const update = () => {
+      const query = input.value.toLowerCase().trim();
+      const talks = archive.talks.filter((talk) => {
+        if (!selectedTalkFormats.has(talk.format)) return false;
+        if (!query) return true;
+        const names = talk.speakerIds.map((id) => speakerById(id)?.name).join(" ");
+        return `${talk.title} ${talk.summary} ${names}`.toLowerCase().includes(query);
+      });
+      grid.innerHTML = talks.length ? talks.map(talkCard).join("") : `<p class="empty-state">No talks match your search and filters.</p>`;
+      count.textContent = `${talks.length} ${talks.length === 1 ? "talk" : "talks"}`;
+    };
+    input.addEventListener("input", update);
+    document.querySelectorAll(".format-chips button").forEach((button) => {
+      button.addEventListener("click", () => {
+        const format = button.value;
+        if (selectedTalkFormats.has(format)) selectedTalkFormats.delete(format);
+        else selectedTalkFormats.add(format);
+        button.setAttribute("aria-pressed", String(selectedTalkFormats.has(format)));
+        update();
+      });
+    });
+    update();
+    return;
+  }
   input.addEventListener("input", () => {
     const query = input.value.toLowerCase().trim();
-    if (type === "talk") {
-      const talks = archive.talks.filter((talk) => `${talk.title} ${talk.summary} ${talk.speakerIds.map((id) => speakerById(id)?.name).join(" ")}`.toLowerCase().includes(query));
-      document.querySelector("#talk-grid").innerHTML = talks.map(talkCard).join("");
-      document.querySelector("#result-count").textContent = `${talks.length} talks`;
-    } else {
-      const speakers = listedSpeakers().filter((speaker) => `${speaker.name} ${speaker.role} ${speaker.company}`.toLowerCase().includes(query));
-      document.querySelector("#speaker-grid").innerHTML = speakers.map(speakerCard).join("");
-      document.querySelector("#result-count").textContent = `${speakers.length} speakers`;
-    }
+    const speakers = listedSpeakers().filter((speaker) => `${speaker.name} ${speaker.role} ${speaker.company}`.toLowerCase().includes(query));
+    document.querySelector("#speaker-grid").innerHTML = speakers.map(speakerCard).join("");
+    document.querySelector("#result-count").textContent = `${speakers.length} speakers`;
   });
 }
 

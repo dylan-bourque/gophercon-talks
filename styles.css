@@ -90,6 +90,42 @@ select { border: 1px solid var(--line); border-radius: 999px; background: transp
 .filters label { display: grid; gap: .55rem; width: min(550px, 100%); color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
 input[type="search"] { width: 100%; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 2px; background: var(--white); color: var(--ink); font: 600 1rem "Open Sans"; }
 .filters > span { color: var(--muted); font-weight: 700; }
+.talk-filters { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.talk-filters label { grid-column: 1 / -1; }
+.format-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.format-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font: 700 .9rem/1.25 "Open Sans", sans-serif;
+  cursor: pointer;
+}
+.format-chips button[aria-pressed="true"] { background: var(--emerald-dark); border-color: var(--emerald-dark); color: white; }
+.format-chips button::before {
+  content: "";
+  width: .7em;
+  height: .7em;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+              linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+.format-chips button[aria-pressed="true"]::before {
+  box-sizing: border-box;
+  height: .4em;
+  background: none;
+  margin-bottom: .2em;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.format-chips button:hover { box-shadow: inset 0 0 0 1px currentColor; }
+.format-chips button:focus-visible { outline: 3px solid var(--emerald); outline-offset: 3px; }
+.talk-grid .empty-state { grid-column: 1 / -1; }
 .speaker-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.25rem; }
 .speaker-card { display: grid; grid-template-columns: 130px 1fr; gap: 1.25rem; align-items: center; padding: 1.15rem; background: var(--white); border: 1px solid var(--line); }
 .speaker-card h3 { margin-bottom: .35rem; }
@@ -229,6 +265,8 @@ footer a { color: white; font-weight: 700; }
   .talk-grid, .speaker-grid { grid-template-columns: 1fr; }
   .talk-card { min-height: 330px; }
   .section-heading, .filters, footer { align-items: flex-start; flex-direction: column; }
+  .talk-filters { grid-template-columns: 1fr; }
+  .format-chips button { padding-inline: .6rem; gap: .375rem; font-size: .82rem; }
   .speaker-card { grid-template-columns: 105px 1fr; }
   .profile-hero, .profile-body, .talk-body { grid-template-columns: 1fr; }
   .profile-hero .portrait-wrap { max-width: 300px; }

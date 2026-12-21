@@ -1,8 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 
+const LIGHTNING_TALKS_PLAYLIST_ID = "PL2ntRZ1ySWBdGwP3Oj91LaRr7I66DxGV_";
 const PLAYLISTS = [
   "PL2ntRZ1ySWBeBA1lEnmD3vUedkRDvgnmw",
-  "PL2ntRZ1ySWBdGwP3Oj91LaRr7I66DxGV_",
+  LIGHTNING_TALKS_PLAYLIST_ID,
 ];
 const CONTENT_URL = new URL("../data/content.json", import.meta.url);
 const ABSTRACT_PLACEHOLDER = "Placeholder: Talk abstract for 2025 has not been added yet.";
@@ -78,7 +79,7 @@ const talks = videos.map((video) => {
     id: `youtube-${video.videoId}`,
     title: parsed.title,
     speakerIds: [speakerId],
-    format: parsed.format,
+    format: video.playlistId === LIGHTNING_TALKS_PLAYLIST_ID ? "Lightning talk" : parsed.format,
     level: "Level not yet available",
     date: "GopherCon 2025",
     startTime: "",
